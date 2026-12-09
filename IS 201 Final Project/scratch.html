@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Running Half Marathons - Spencer Doxey</title>
+    <!-- Custom From-Scratch Stylesheet (No Bootstrap) -->
+    <link rel="stylesheet" href="css/scratch.css">
+</head>
+<body id="top">
+
+    <!-- Div 1: Navigation Bar -->
+    <div class="nav-bar">
+        <a href="index.html">Back to Professional Résumé</a>
+        <a href="app.html">Try My Running Web App</a>
+        <a href="#races">My 3 Races</a>
+        <a href="#video">Haunted Half Video</a>
+        <a href="#tableau">Running Data</a>
+    </div>
+
+    <!-- Div 2: Header Banner -->
+    <div class="hero-box">
+        <h1>Running Half Marathons</h1>
+        <p>13.1 miles, early mornings, Utah canyons, and Halloween costumes.</p>
+    </div>
+
+    <!-- Div 3: Nested List Section -->
+    <div class="content-box" id="races">
+        <h2>My 2026 Half Marathons</h2>
+        <p>Running three half marathons in one year taught me a lot about training, endurance, and the importance of consistency.</p>
+
+        <!-- Unordered lists embedded inside an ordered list -->
+        <ol class="race-list">
+            <li>
+                <strong>Cottonwood Drop 13 Half Marathon</strong>
+                <ul>
+                    <li>This was my first Half Marathon</li>
+                    <li>Fast downhill course</li>
+                    <li>Great Snacks at the end of the race</li>
+                    <li>Ran with two friends and my girlfriend</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Runtastic Nebo Half Marathon</strong>
+                <ul>
+                    <li>Scenic Utah course through Payson Canyon</li>
+                    <li>Hardest Half Marathon I did</li>
+                    <li>I should have trained more for this race</li>
+                    <li>I knew that I was going to do this race a week before it happened</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Runtastic Haunted Half Marathon</strong>
+                <ul>
+                    <li>Halloween-themed race where runners dress up in full costumes</li>
+                    <li>My family, girlfriend, and friends dressed as purple Minions and other characters from Despicable Me</li>
+                    <li>I had a PR on this race which was about 2 minutes faster than my previous best and first race I ran</li>
+                    <li>This race was the same day as Halloween so I was exhausted the rest of the day and didn't get to enjoy Halloween as much. 🥲</li>
+                </ul>
+            </li>
+        </ol>
+    </div>
+
+    <!-- Div 4: Photo Gallery -->
+    <div class="content-box">
+        <h2>Race Day Photos</h2>
+        <div class="photo-grid">
+            <div class="photo-card">
+                <img src="images/IMG_9450.jpeg" alt="Finished the Drop 13 Half Marathon with friends">
+                <p>Cottonwood Drop 13 Half Marathon Finish</p>
+            </div>
+            <div class="photo-card">
+                <img src="images/IMG_1511.jpeg" class="center-crop" alt="Post-race photo at the Nebo Half Marathon">
+                <p>Nebo Half Marathon</p>
+            </div>
+            <div class="photo-card">
+                <img src="images/IMG_5575.jpeg" alt="Group dressed as purple Minions at the Haunted Half Marathon">
+                <p>Haunted Half Marathon (Halloween Costumes)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Div 5: Embedded YouTube Video -->
+    <div class="content-box" id="video">
+        <h2>What the Haunted Half Is Like</h2>
+        <p>I ran the Haunted Half in 2026, and this video from the 2025 race shows the atmosphere and costumes along the course.<br>
+        This race was by far my favorite one and I felt like even though I didn't train as much as I could have I still did really good.</p>
+        <div class="video-container">
+            <iframe
+                width="560"
+                height="315"
+                src="https://www.youtube.com/embed/q8wz3knSpgo"
+                title="Runtastic HAUNTED Provo 2025 – Utah's Largest Halloween Race!"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+            </iframe>
+        </div>
+    </div>
+
+    <!-- Div 6: Live Interactive Tableau Graph -->
+    <div class="content-box" id="tableau">
+        <h2>Interactive Race &amp; Running Data</h2>
+        <p>Here is a live visualization of data and times that were tracked from runners who ran a Half Marathon in Dallas Texas.<br>
+            This data is most likely pretty similar to what happened in the three marathons but I wouldn't be suprised if they were a little faster on average because of the altitude difference between Utah and Texas.<br>
+            You can explore the data in the Tableau below.</p>
+        <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+        <tableau-viz
+            id="tableauViz"
+            src="https://public.tableau.com/views/HotTrotHalfMarathonsDallasTexas/HotTrot"
+            toolbar="bottom"
+            hide-tabs
+            width="100%"
+            height="750">
+        </tableau-viz>
+    </div>
+
+    <!-- Div 7: Footer with On-Page Anchor -->
+    <div class="footer-box">
+        <p><a href="#top">Back to Top</a> | <a href="index.html">Professional Site</a> | <a href="app.html">Web App</a></p>
+        <p>&copy; 2026 Spencer Doxey</p>
+    </div>
+
+</body>
+</html>
