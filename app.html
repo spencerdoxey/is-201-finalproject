@@ -401,6 +401,7 @@
         }
 
         function startNewGame() {
+            if (document.activeElement) document.activeElement.blur();
             const randomIndex = Math.floor(Math.random() * runningWords.length);
             targetObj = runningWords[randomIndex];
             currentRow = 0;
