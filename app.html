@@ -539,6 +539,7 @@
             if (e.ctrlKey || e.metaKey || e.altKey) return;
             const key = e.key.toUpperCase();
             if (key === "ENTER" || key === "BACKSPACE" || /^[A-Z]$/.test(key)) {
+                e.preventDefault();    
                 handleKey(key);
             }
         });
