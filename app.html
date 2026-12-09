@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Runle - Running Wordle Game</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #edf2f7;
+            color: #222831;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navigation */
+        .nav-bar {
+            background-color: #1b365d;
+            padding: 14px 20px;
+            text-align: center;
+        }
+
+        .nav-bar a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 0 15px;
+        }
+
+        .nav-bar a:hover {
+            color: #90cdf4;
+            text-decoration: underline;
+        }
+
+        /* Main Game Wrapper */
+        .game-wrapper {
+            max-width: 540px;
+            width: 100%;
+            margin: 24px auto;
+            padding: 24px 18px 28px 18px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        h1 {
+            font-family: Georgia, 'Times New Roman', serif;
+            color: #1b365d;
+            margin: 0 0 4px 0;
+            font-size: 2.1rem;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: #4a5568;
+            font-size: 0.95rem;
+            margin: 0 0 16px 0;
+        }
+
+        /* Scoreboard */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            color: #2d3748;
+        }
+
+        .stats-bar span strong {
+            color: #1b365d;
+        }
+
+        /* Status & Hint Box */
+        .message-box {
+            min-height: 28px;
+            font-weight: bold;
+            color: #1b365d;
+            margin-bottom: 10px;
+            font-size: 0.98rem;
+        }
+
+        .hint-box {
+            display: none;
+            background-color: #ebf8ff;
+            border-left: 4px solid #2c5282;
+            color: #1a365d;
+            padding: 8px 12px;
+            margin: 0 auto 14px auto;
+            max-width: 420px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        /* Wordle Grid */
+        .board {
+            display: grid;
+            grid-template-rows: repeat(6, 1fr);
+            gap: 6px;
+            width: 310px;
+            margin: 0 auto 20px auto;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+
+        .tile {
+            width: 57px;
+            height: 57px;
+            border: 2px solid #cbd5e0;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            background-color: #ffffff;
+            color: #1a202c;
+            user-select: none;
+            transition: transform 0.15s ease, background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .tile.filled {
+            border-color: #718096;
+            transform: scale(1.03);
+        }
+
+        .tile.correct {
+            background-color: #2f855a;
+            border-color: #2f855a;
+            color: #ffffff;
+        }
+
+        .tile.present {
+            background-color: #d69e2e;
+            border-color: #d69e2e;
+            color: #ffffff;
+        }
+
+        .tile.absent {
+            background-color: #718096;
+            border-color: #718096;
+            color: #ffffff;
+        }
+
+        /* Action Buttons */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .btn {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-hint {
+            background-color: #e2e8f0;
+            color: #1b365d;
+        }
+
+        .btn-hint:hover {
+            background-color: #cbd5e0;
+        }
+
+        .btn-new {
+            background-color: #2c5282;
+            color: #ffffff;
+        }
+
+        .btn-new:hover {
+            background-color: #1b365d;
+        }
+
+        /* On-Screen Keyboard */
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .key-row {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .key {
+            background-color: #e2e8f0;
+            color: #1a202c;
+            border: none;
+            border-radius: 5px;
+            height: 46px;
+            min-width: 34px;
+            padding: 0 9px;
+            font-size: 0.92rem;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .key:hover {
+            background-color: #cbd5e0;
+        }
+
+        .key.wide {
+            min-width: 58px;
+            font-size: 0.82rem;
+        }
+
+        .key.correct {
+            background-color: #2f855a;
+            color: #ffffff;
+        }
+
+        .key.present {
+            background-color: #d69e2e;
+            color: #ffffff;
+        }
+
+        .key.absent {
+            background-color: #718096;
+            color: #ffffff;
+        }
+
+        /* Legend */
+        .legend {
+            margin-top: 18px;
+            font-size: 0.82rem;
+            color: #4a5568;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin: 0 3px 0 10px;
+        }
+
+        .dot.g { background-color: #2f855a; }
+        .dot.y { background-color: #d69e2e; }
+        .dot.x { background-color: #718096; }
+    </style>
+</head>
+<body>
+
+    <div class="nav-bar">
+        <a href="scratch.html">Back to Half Marathons Page</a>
+        <a href="index.html">Professional Résumé</a>
+    </div>
+
+    <div class="game-wrapper">
+        <h1>RUNLE</h1>
+        <p class="subtitle">Guess the 5-letter running term in 6 tries!</p>
+
+        <div class="stats-bar">
+            <span>Played: <strong id="statPlayed">0</strong></span>
+            <span>Wins: <strong id="statWins">0</strong></span>
+            <span>Streak: <strong id="statStreak">0</strong></span>
+        </div>
+
+        <div class="message-box" id="messageBox">Type a 5-letter word or use the keyboard below.</div>
+        <div class="hint-box" id="hintBox"></div>
+
+        <div class="board" id="board"></div>
+
+        <div class="controls">
+            <button class="btn btn-hint" onclick="showHint()">Show Hint</button>
+            <button class="btn btn-new" onclick="startNewGame()">New Word</button>
+        </div>
+
+        <div class="keyboard" id="keyboard"></div>
+
+        <div class="legend">
+            <span class="dot g"></span> Right spot
+            <span class="dot y"></span> Wrong spot
+            <span class="dot x"></span> Not in word
+        </div>
+    </div>
+
+    <script>
+        // 5-letter running vocabulary bank with clues
+        const runningWords = [
+            { word: "TEMPO", hint: "A steady, comfortably-hard training run." },
+            { word: "TAPER", hint: "Cutting back weekly mileage right before race day." },
+            { word: "TRACK", hint: "A 400-meter oval where runners do speed workouts." },
+            { word: "TRAIL", hint: "Off-road dirt or canyon running path." },
+            { word: "PACER", hint: "A runner carrying a sign to hold a steady goal time." },
+            { word: "SPLIT", hint: "Your time for an individual mile or segment." },
+            { word: "MEDAL", hint: "The hardware you earn at the finish line." },
+            { word: "SHOES", hint: "Your most important piece of running gear." },
+            { word: "LACES", hint: "Double-knot these before the starting gun goes off." },
+            { word: "SOCKS", hint: "Moisture-wicking gear that helps prevent blisters." },
+            { word: "START", hint: "The line where every 13.1-mile race begins." },
+            { word: "CLOCK", hint: "Displays official time above the finish arch." },
+            { word: "WATER", hint: "Handed out in paper cups at every aid station." },
+            { word: "CARBS", hint: "Pasta and fuel you load up on before a race." },
+            { word: "CRAMP", hint: "A sudden tight muscle late in a long run." },
+            { word: "SWEAT", hint: "What pours out on a warm morning mile." },
+            { word: "PULSE", hint: "Your heart rate measured in beats per minute." },
+            { word: "LUNGS", hint: "Working hard during a steep canyon climb." },
+            { word: "HILLS", hint: "Inclines that build leg strength and grit." },
+            { word: "SPEED", hint: "Fast turnover trained with intervals and strides." },
+            { word: "ULTRA", hint: "Any race longer than a 26.2-mile marathon." },
+            { word: "RELAY", hint: "A team race where runners hand off legs." },
+            { word: "CHAFE", hint: "Friction irritation on long distance runs." },
+            { word: "SHINS", hint: "Front of the lower legs—watch out for splints!" },
+            { word: "ANKLE", hint: "Joint that stabilizes every foot strike." },
+            { word: "GLUTE", hint: "Major hip muscle that powers your stride." },
+            { word: "QUADS", hint: "Front thigh muscles tested on downhill courses." },
+            { word: "HEELS", hint: "Back of the feet where many runners strike." },
+            { word: "DRILL", hint: "Warm-up movement like high knees or skips." },
+            { word: "SURGE", hint: "A quick burst of faster pace mid-race." },
+            { word: "ROUTE", hint: "The mapped course for your run." },
+            { word: "MILES", hint: "13.1 of these make a half marathon." },
+            { word: "RACER", hint: "Someone competing on race day." },
+            { word: "WATCH", hint: "GPS device on your wrist tracking pace." },
+            { word: "TRAIN", hint: "Putting in consistent weeks before race day." },
+            { word: "CHUTE", hint: "The fenced corridor right past the finish line." },
+            { word: "CHEER", hint: "Crowd energy shouting along the course." },
+            { word: "COACH", hint: "The person who writes your training schedule." },
+            { word: "DRAFT", hint: "Running behind another runner to block wind." },
+            { word: "GRIND", hint: "Pushing through the toughest final miles." }
+        ];
+
+        const keyboardRows = [
+            ["Q","W","E","R","T","Y","U","I","O","P"],
+            ["A","S","D","F","G","H","J","K","L"],
+            ["ENTER","Z","X","C","V","B","N","M","⌫"]
+        ];
+
+        const MAX_GUESSES = 6;
+        const WORD_LENGTH = 5;
+
+        let targetObj = null;
+        let currentRow = 0;
+        let currentCol = 0;
+        let currentGuess = "";
+        let gameOver = false;
+        let keyStates = {};
+
+        let played = 0;
+        let wins = 0;
+        let streak = 0;
+
+        function buildBoard() {
+            const board = document.getElementById("board");
+            board.innerHTML = "";
+            for (let r = 0; r < MAX_GUESSES; r++) {
+                const rowDiv = document.createElement("div");
+                rowDiv.className = "row";
+                for (let c = 0; c < WORD_LENGTH; c++) {
+                    const tile = document.createElement("div");
+                    tile.className = "tile";
+                    tile.id = `tile-${r}-${c}`;
+                    rowDiv.appendChild(tile);
+                }
+                board.appendChild(rowDiv);
+            }
+        }
+
+        function buildKeyboard() {
+            const kb = document.getElementById("keyboard");
+            kb.innerHTML = "";
+            keyboardRows.forEach(row => {
+                const rowDiv = document.createElement("div");
+                rowDiv.className = "key-row";
+                row.forEach(k => {
+                    const btn = document.createElement("button");
+                    btn.className = "key" + (k.length > 1 ? " wide" : "");
+                    btn.textContent = k;
+                    btn.id = `key-${k}`;
+                    btn.onclick = () => handleKey(k);
+                    rowDiv.appendChild(btn);
+                });
+                kb.appendChild(rowDiv);
+            });
+        }
+
+        function startNewGame() {
+            const randomIndex = Math.floor(Math.random() * runningWords.length);
+            targetObj = runningWords[randomIndex];
+            currentRow = 0;
+            currentCol = 0;
+            currentGuess = "";
+            gameOver = false;
+            keyStates = {};
+
+            buildBoard();
+            buildKeyboard();
+
+            document.getElementById("messageBox").textContent = "New running word ready—take your first guess!";
+            const hintBox = document.getElementById("hintBox");
+            hintBox.style.display = "none";
+            hintBox.textContent = "";
+        }
+
+        function showHint() {
+            const hintBox = document.getElementById("hintBox");
+            hintBox.innerHTML = `<strong>Hint:</strong> ${targetObj.hint}`;
+            hintBox.style.display = "block";
+        }
+
+        function handleKey(key) {
+            if (gameOver) return;
+
+            if (key === "⌫" || key === "BACKSPACE") {
+                if (currentCol > 0) {
+                    currentCol--;
+                    currentGuess = currentGuess.slice(0, -1);
+                    const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
+                    tile.textContent = "";
+                    tile.classList.remove("filled");
+                }
+                return;
+            }
+
+            if (key === "ENTER") {
+                submitGuess();
+                return;
+            }
+
+            if (/^[A-Z]$/.test(key) && currentCol < WORD_LENGTH) {
+                const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
+                tile.textContent = key;
+                tile.classList.add("filled");
+                currentGuess += key;
+                currentCol++;
+            }
+        }
+
+        function submitGuess() {
+            const msg = document.getElementById("messageBox");
+
+            if (currentGuess.length < WORD_LENGTH) {
+                msg.textContent = "Enter all 5 letters first!";
+                return;
+            }
+
+            const target = targetObj.word;
+            const guessArr = currentGuess.split("");
+            const targetArr = target.split("");
+            const result = Array(WORD_LENGTH).fill("absent");
+
+            // Pass 1: exact green matches
+            for (let i = 0; i < WORD_LENGTH; i++) {
+                if (guessArr[i] === targetArr[i]) {
+                    result[i] = "correct";
+                    targetArr[i] = null;
+                }
+            }
+
+            // Pass 2: yellow matches
+            for (let i = 0; i < WORD_LENGTH; i++) {
+                if (result[i] === "correct") continue;
+                const foundIndex = targetArr.indexOf(guessArr[i]);
+                if (foundIndex !== -1) {
+                    result[i] = "present";
+                    targetArr[foundIndex] = null;
+                }
+            }
+
+            // Apply colors to tiles and keyboard
+            const priority = { absent: 1, present: 2, correct: 3 };
+            for (let i = 0; i < WORD_LENGTH; i++) {
+                const tile = document.getElementById(`tile-${currentRow}-${i}`);
+                tile.classList.add(result[i]);
+
+                const letter = guessArr[i];
+                const prev = keyStates[letter];
+                if (!prev || priority[result[i]] > priority[prev]) {
+                    keyStates[letter] = result[i];
+                    const keyBtn = document.getElementById(`key-${letter}`);
+                    if (keyBtn) {
+                        keyBtn.classList.remove("absent", "present", "correct");
+                        keyBtn.classList.add(result[i]);
+                    }
+                }
+            }
+
+            if (currentGuess === target) {
+                gameOver = true;
+                played++;
+                wins++;
+                streak++;
+                updateStats();
+                msg.textContent = `Nice finish! You got "${target}" in ${currentRow + 1} ${currentRow === 0 ? "try" : "tries"}!`;
+                showHint();
+                return;
+            }
+
+            currentRow++;
+            currentCol = 0;
+            currentGuess = "";
+
+            if (currentRow === MAX_GUESSES) {
+                gameOver = true;
+                played++;
+                streak = 0;
+                updateStats();
+                msg.textContent = `Tough mile! The word was "${target}".`;
+                showHint();
+            } else {
+                msg.textContent = `Guesses left: ${MAX_GUESSES - currentRow}`;
+            }
+        }
+
+        function updateStats() {
+            document.getElementById("statPlayed").textContent = played;
+            document.getElementById("statWins").textContent = wins;
+            document.getElementById("statStreak").textContent = streak;
+        }
+
+        // Physical keyboard support
+        document.addEventListener("keydown", (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            const key = e.key.toUpperCase();
+            if (key === "ENTER" || key === "BACKSPACE" || /^[A-Z]$/.test(key)) {
+                handleKey(key);
+            }
+        });
+
+        // Start first round on load
+        startNewGame();
+    </script>
+</body>
+</html>
